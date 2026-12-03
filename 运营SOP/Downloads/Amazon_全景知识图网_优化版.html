@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>亚马逊精铺全链路 · 全景知识图网</title>
+<style>
+:root{--bg:#080d17;--panel:#111a2a;--panel2:#172235;--line:#29384d;--text:#e8eef7;--muted:#91a1b8;--accent:#f5a623;--blue:#4db6d6;--purple:#b48bea;--green:#55c6a3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 Inter,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:20;background:#0c1422eF;border-bottom:1px solid var(--line);backdrop-filter:blur(12px);padding:14px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{font-size:16px;font-weight:750;letter-spacing:.2px}.sub{color:var(--muted);font-size:12px}
+.stats{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}.stat{border:1px solid var(--line);background:var(--panel);padding:5px 10px;border-radius:8px;color:var(--muted);font-size:12px}.stat b{color:var(--text);margin-right:4px}
+main{padding:18px;max-width:100%;margin:auto}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px 12px 0 0}
+input,select,button{font:inherit;color:var(--text);background:#0b1422;border:1px solid #34445c;border-radius:8px;padding:8px 11px}input{width:min(360px,100%)}button{cursor:pointer}button:hover{border-color:var(--accent);color:#ffd18a}.hint{color:var(--muted);font-size:12px;margin-left:auto}
+.graph-scroll{height:min(69vh,850px);min-height:420px;overflow:auto;background:#0c1421;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;overscroll-behavior:contain}
+.graph-stage{transform-origin:top left}svg{display:block}.layer-head{font-size:13px;font-weight:750;fill:#d8e3f2}.layer-sub{font-size:10px;fill:#71839d}
+.gnode{cursor:pointer;transition:opacity .15s}.gnode rect.box{fill:#172338;stroke:#34445c;stroke-width:1.1;rx:7}.gnode:hover rect.box{stroke:#67c8e5;stroke-width:1.8}.gnode.sel rect.box{stroke:var(--accent);stroke-width:2.5;fill:#2a2b2c}.gnode.dim{opacity:.13}.gnode.match rect.box{stroke:#f5a623;stroke-width:2}.gnode text{font-family:"Microsoft YaHei",sans-serif;font-size:11px;fill:#e6edf7;pointer-events:none}.gnode .code{font:10px ui-monospace,monospace;fill:#8da0ba}.legend{display:flex;gap:14px;flex-wrap:wrap;padding:12px 4px;color:var(--muted);font-size:11px}.legend span{display:flex;align-items:center;gap:6px}.dot{width:9px;height:9px;border-radius:3px}
+.detail{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}.detail-head{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}.detail-head strong{font-size:14px}#detail-code{color:var(--accent);font:12px ui-monospace,monospace}.detail-body{padding:16px}.empty{color:var(--muted)}.detail-title{font-size:16px;font-weight:750;margin-bottom:12px}.layer-tag{display:inline-block;margin-left:8px;color:#b8a3e6;background:#302547;border:1px solid #59417a;border-radius:5px;padding:2px 7px;font-size:11px}.detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cell{background:#0c1524;border:1px solid var(--line);border-radius:9px;padding:12px;min-width:0}.k{color:#8fa2bc;font:10px ui-monospace,monospace;letter-spacing:.7px;text-transform:uppercase;margin-bottom:7px}.v{font-size:12.5px;line-height:1.7;overflow-wrap:anywhere}.pill{display:inline-block;background:#183449;color:#a9e2f4;border:1px solid #28536a;border-radius:5px;padding:2px 6px;margin:2px 4px 2px 0;font-size:10.5px}.pill.sv{background:#15372f;color:#a7e8d1;border-color:#28604f}.pill.warn{background:#40202b;color:#ffb2c1;border-color:#773044}.sublist{margin:0;padding-left:20px}.sublist li{padding:2px 0}
+@media(max-width:850px){main{padding:10px}header{padding:12px}.stats{margin-left:0}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hint{width:100%;margin-left:0}}
+@media(max-width:560px){.detail-grid{grid-template-columns:1fr}.graph-scroll{height:60vh}}
+</style></head><body>
+<header><div><div class="brand">亚马逊精铺全链路 · 全景知识图网</div><div class="sub">仅保留全景图网与节点七件套详情 · 本地离线运行</div></div>
+<div class="stats"><span class="stat"><b id="main-count">—</b>主节点</span><span class="stat"><b id="all-count">—</b>知识节点</span><span class="stat"><b>10</b>业务层</span><span class="stat"><b id="gap-count">—</b>无 Service 承接</span></div></header>
+<main>
+<div class="toolbar">
+<input id="search" type="search" placeholder="搜索节点 / Skill / Service / 判据…" oninput="filterGraph()">
+<select id="layer-filter" onchange="filterGraph()"><option value="all">全部层级</option></select>
+<button onclick="zoomGraph(0)">适应宽度</button><button onclick="zoomGraph(1)">100%</button><button onclick="zoomGraph(-1)">−</button><button onclick="zoomGraph(1.25)">＋</button>
+<button onclick="clearFilter()">清除筛选</button><span class="hint">滚动查看 10 层全景 · 点击节点查看详情 · 可搜索定位</span>
+</div>
+<div class="graph-scroll" id="graph-scroll"><div class="graph-stage" id="graph-stage"></div></div>
+<div class="legend" id="legend"></div>
+<section class="detail" id="detail">
+<div class="detail-head"><strong>节点详情 · 判据 / Skill / Service / 交付物 / 数据源 / 闸门处置</strong><span id="detail-code">未选择节点</span></div>
+<div class="detail-body" id="detail-body"><div class="empty">点击上方任意节点，查看完整信息。搜索可按节点名称、Skill、Service 或判据筛选。</div></div>
+</section>
+</main>
+<script>
+const LAYERS=[
+ {id:'L0',n:'入口与治理',d:'听清目标、派单、宪章、数据源、版本治理——所有下游节点的前提',c:'#007185'},
+ {id:'L1',n:'机会层',d:'从类目/榜单/关键词/竞店/FBT/供需缺口里找出值得看的候选',c:'#067D62'},
+ {id:'L2',n:'证据层',d:'把候选变成证据：29 字段、VOC、价格历史、词库、官方四源对账',c:'#0E7C86'},
+ {id:'L3',n:'立项层',d:'先过闸再打分：F/F2/G1–G4 → BOSM 42 维 → 三情景财务 → PR/FAQ',c:'#7B2D8E'},
+ {id:'L4',n:'供给层',d:'目标成本 → 寻源 → 专利 → 打样 → 头程 → FBA 入仓 → 库存 → 现金周期',c:'#B06000'},
+ {id:'L5',n:'内容层',d:'词库分层 → 词根覆盖 → 相关性 → 文案 CFD → 视觉 → CDQv3 审计',c:'#CC0C39'},
+ {id:'L6',n:'流量层',d:'41 骨架 → v16.5.1 命名 → CPS→Bid → 批量表 → 诊断与调度',c:'#1F4E8C'},
+ {id:'L7',n:'转化层',d:'SERP 坑位、eCPM 六问、CVR 归因、星级换算、定价促销',c:'#2E7D32'},
+ {id:'L8',n:'现金层',d:'单件经济、广告浪费美元化、利润泄漏、账号健康、现金流',c:'#8C6D1F'},
+ {id:'L9',n:'复利层',d:'三层监控、月季复盘、跨站复制、多账号隔离、资产沉淀',c:'#5B5B5B'}
+];
+const N=[
+/* ---------- L0 ---------- */
+{l:0,t:'任务定级与形态判定',g:'轻量/标准/深度三级，跨域升 P00',sk:['ally-core','ally-communication-framework'],sv:[],dl:'任务卡（目标·验收线·约束）',ds:'用户输入 + 记忆',f:'验收线不可测 → 先重写验收线再说执行',sub:['听清目标与验收线','判形态：单域 / 跨域 / 项目','定级与调用深度','交付前 8 项自检']},
+{l:0,t:'派单与角色归位',g:'单域直连员工，多任务交总管',sk:['ally-skill-router'],sv:[],dl:'派单表（1 总管 + 14 员工）',ds:'编制表 roster v2.0',f:'无对应员工 → 挂 P00 项目线',sub:['拆任务 / 派员工 / 收口','G1–G5 验收闸','任务板与上下文交接','品牌 × 站点责任矩阵']},
+{l:0,t:'执行宪章与铁律',g:'数据口径 / 交付标准 / eCPM 六问',sk:['ally-operating-charter','amazon-knowledge-compendium'],sv:[],dl:'铁律清单 + 引用钩子',ds:'宪章 v1.4 + 知识总纲',f:'缺该站证据类型 → 降级交付',sub:['销量只认官方 bought 徽章','交付样式三档判定','五站消费者画像前置','eCPM 单一裁决']},
+{l:0,t:'数据源路由与通道健康',g:'四源分工，重叠不双采',sk:['amazon-mcp-source-routing','xiyouzhaoci-keyword-intelligence','amazon-sif-intelligence','amazon-sellersprite-intelligence','sorftime-intelligence','sorftime-plugin-mastery'],sv:['xiyou-api-client','amazon-sif-analyzer','amazon-sellersprite-analyzer','amazon-junglescout-analyzer','amazon-sorftime-scanner'],dl:'主备源映射表 + 复测结论',ds:'西柚 / SIF / 卖家精灵 / Sorftime',f:'通道失效 → 写未核验，绝不估算',sub:['关键词类 → 西柚 / SIF','类目大盘 → Sorftime','结构分布 → 卖家精灵','跨平台 → Sorftime 61 项']},
+{l:0,t:'体系巡检与版本治理',g:'计数只认 resourceList 实测',sk:['ally-system-registry','ally-version-drift-detector','skill-auditor','vnext-upgrade-protocol','rea-feature-absorption','selection-method-benchmark'],sv:['skill-auditor','report-robustness-auditor','amazon-quarterly-policy-auditor'],dl:'台账四表 + 八检报告',ds:'resourceList 实测 + 资源清单',f:'引用悬空 → 清零后再发版',sub:['八检 C1–C8','六维评分与 P0–P3 处置','VNext > max(A,B)','外部能力用 REA 吸纳']},
+
+{l:0,t:'思维模型调用与路由',g:'一条模型链最多 4 个模型；写不出失效条件即未掌握',sk:['meta-thinking-frameworks','cross-discipline-thinking-os','nuwa-skill-distillation-engine','prompt-engineering-framework','sunzi-competitive-strategy-distillation','mao-zedong-selected-works-distillation','munger-mental-models-distillation','musk-first-principles-distillation','duan-yongping-benfen-distillation','drucker-management-distillation','jobs-product-philosophy-distillation','thiel-zero-to-one-distillation','christensen-disruptive-innovation-distillation','seth-godin-purple-cow-distillation','hamilton-helmer-7powers-distillation'],sv:['prompt-hub-runner'],dl:'决策卡 + 模型链 + 可用提示词',ds:'技能正文 + 提示词库六大业务域',f:'模型冲突 → 一律以 eCPM 定律为准',sub:['21 大认知 OS 全景路由','R-100 理性分（<60 禁止推进）','60 个思考模型，每个带失效条件','提示词 100 分自评 + 变量表']},
+{l:0,t:'交付样式与文档编排',g:'先判三档：报告 / 官方上传件 / 数据件',sk:['output-style-guide','amazon-sop-orchestrator'],sv:['report-robustness-auditor'],dl:'Seller Central 风格 HTML / XLSX / Office',ds:'样式规范 v5.7 + 编排中枢 v8.0.7m',f:'上传件套报告样式 → 上传必失败',sub:['8 大结构元素自检','报告色板与官方上传色板严格隔离','W1–W12 工作流与阶段对齐','历史报告健壮性巡检']},
+
+
+/* ---------- L1 ---------- */
+{l:1,t:'类目准入 12 闸',g:'月销 3000–15000 单且垄断 <50%',sk:['amazon-low-monopoly-category-miner'],sv:['amazon-store-blueocean-analyzer'],dl:'CTS-100 类目蓝海分',ds:'Sorftime 类目大盘 + Top100 明细',f:'只做面板初筛 → 退回自算 CR5/HHI',sub:['合规红线 / 体量 / 品牌垄断','卖家垄断 / 单点垄断 / 自营份额','需求真实 / 价格 / 新品可进','垄断成因四诊断']},
+{l:1,t:'蓝海雷达日更',g:'必须有官方 bought 徽章',sk:['xiyou-blue-ocean-radar','xiyou-product-radar-explorer'],sv:['xiyou-blue-ocean-radar-runner','amazon-blue-ocean-42dim-scanner'],dl:'蓝海台账 + 8 维 100 分',ds:'西柚选品雷达 + 类目洞察 MCP',f:'无徽章 → 写「无标识」，不推断',sub:['每日 20 推荐','ASIN 台账追加落库','类目大盘六问','四道硬闸判定']},
+{l:1,t:'榜单与档位扫描',g:'搜索位次 ≠ BSR',sk:['amazon-bsr-list-intelligence','amazon-category-rank-band-scanner','ca-blueocean-s-tier-pipeline'],sv:['amazon-sorftime-scanner'],dl:'XLSX + HTML 双交付台账',ds:'榜单页 + 类目搜索页 popularity-rank',f:'PDP 无徽章 → 回搜索卡片抓',sub:['CA 全站 43 个类目别名','深档位枚举（100 名以外）','活动标识只取搜索卡片徽章','卖家/配送读 buybox 文案']},
+{l:1,t:'关键词蓝海挖掘',g:'先按集中度筛，再核验货架',sk:['amazon-sif-intelligence','xiyouzhaoci-keyword-intelligence'],sv:['amazon-aba-data-miner','amazon-sif-analyzer'],dl:'候选词表 + 前台门槛证据',ds:'ABA 周维度 + SIF 关键词库',f:'集中度低但货架进不去 → KILL',sub:['蓝海词候选','评论墙核验','PASS / 降档 / KILL','词根市场规模']},
+{l:1,t:'竞店猎杀与递归',g:'从弱卖家 BSR Top 切入',sk:['amazon-competitor-store-mining','amazon-store-intelligence-expert','infinity-tab-organizer'],sv:['amazon-competitor-store-miner','amazon-store-blueocean-analyzer'],dl:'竞店档案 + 蓝海产品清单',ds:'种子 ASIN → sellerId → 全店 SKU',f:'空店/变体拆分假信号 → 三口径交叉',sub:['竞店发现','全店 SKU 扫描','BOSM 初筛','递归新竞店']},
+{l:1,t:'FBT 套娃互补',g:'命中率约 77%，属产品属性',sk:['weak-seller-fbt-sourcing'],sv:['amazon-fbt-infinite-miner'],dl:'互补品清单 + 内部互挂审计',ds:'PDP FBT 模块',f:'命中与否重试 2–3 次即定论',sub:['FBT 提取','visited 去重','ref_count 枢纽统计','递归收敛判定']},
+{l:1,t:'供需缺口与时机',g:'需求增速 − 供给增速 = 缺口',sk:['amazon-demand-supply-gap-timing'],sv:['amazon-selection-recipe-runner'],dl:'GAP-100 + 六时点倒排',ds:'ABA 周搜索量 + 上架时长分布',f:'ABA 只回溯约 24 月 → 不得声称 36 月',sub:['闸0 三闸前置一票否决','复现率判型，剔伪增长','五档缺口判定','抢跑或放弃']},
+{l:1,t:'季节性与旺季时钟',g:'峰值倍数 × 备货前置',sk:['amazon-seasonal-selection-calendar','amazon-five-market-seasonality-radar'],sv:['amazon-seasonal-planner'],dl:'旺季排期 + 可上架 SKU 方案',ds:'ABA 双时间序列 + 五站前台',f:'CA 感恩节 10 月等本土化必须校准',sub:['五站点日历','峰值倍数','CPC 硬上限抢位','备货倒排']},
+{l:1,t:'跨站映射与套利',g:'同 ASIN 跨站 ≠ 本地经营',sk:['amazon-cross-marketplace-asin-mapping'],sv:[],dl:'A/B/C 三层分档表',ds:'品牌级存在性 + 同款 ASIN 检索',f:'DE 有页面无报价 → 不计命中',sub:['品牌级存在性','同款 ASIN 定向检索（主证据）','六字段取证','折汇后比对']},
+{l:1,t:'站外与跨平台需求',g:'跨平台只补需求缺口，不替代徽章',sk:['tiktok-fastmoss-intelligence','walmart-market-intelligence','temu-market-intelligence','amazon-jiimore-discovery','shopee-store-management','tiktok-shop-local-store-expert','tiktok-ph-influencer-analyzer','tiktok-monaliza-nails-ai-generator'],sv:['tiktok-product-scanner','walmart-product-scanner','temu-category-scanner','shopee-store-analyzer','amazon-jiimore-scanner','tiktok-influencer-matcher','tiktok-store-launcher'],dl:'跨平台需求热度表',ds:'FastMoss / Walmart / Temu / Jiimore',f:'口径不同 → 标注不可直接比' ,sub:['TikTok 爆款与 GMV','Walmart 比价','Temu 类目定位','站外搜索热度']},
+
+/* ---------- L2 ---------- */
+{l:2,t:'SERP 竞品 29 字段',g:'自然位全量，官方 badge 口径',sk:['amazon-market-research-expert','amazon-keyword-competitor-collector'],sv:['amazon-competitor-26field-collector','amazon-serp-competitor-matrix','amazon-keyword-competitor-collector','amazon-competitor-analysis-template'],dl:'29 字段矩阵（A–E 组）',ds:'前台 SERP + PDP',f:'缺字段写「未覆盖」，不估算',sub:['A–D 组 22 字段','E 组 7 洞察字段','主图嵌入 + ASIN 超链接','相似度 ≥85% 筛选']},
+{l:2,t:'竞争格局与集中度',g:'CR5 / CR9 / CR1 / HHI 自算',sk:['amazon-store-intelligence-expert','amazon-serp-competition-analyzer'],sv:['amazon-competitor-intelligence-pipeline','amazon-serp-snapshot-analyzer'],dl:'10 维店铺评分 + 威胁矩阵',ds:'Top100 明细 + 卖家结构',f:'面板垄断系数只做初筛',sub:['品牌/卖家集中度','单点垄断断层','价格带分布','评论壁垒']},
+{l:2,t:'VOC 差评痛点',g:'维度频次 = 出现在多少个 ASIN',sk:['amazon-review-analysis','amazon-voc-product-design'],sv:['amazon-review-voc-analyzer'],dl:'痛点频次表 + 买家原话池',ds:'PDP aspectsFlattened 官方 AI 摘要',f:'摘要未生成 → 标「未生成」，不估算',sub:['20 ASIN 一轮 <1 分钟','情感标签 + 马斯洛分层','差评可修复性 L1–L3','痛点 → 图位三档映射']},
+{l:2,t:'视觉与形态拆解',g:'一个图位只主张一个乘数',sk:['amazon-visual-design-system','multimodal-product-analysis','amazon-visual-search'],sv:['amazon-image-analyzer'],dl:'竞品主图/副图/A+ 分项打分',ds:'前台图片 + 以图搜图',f:'图片指纹不能做主判据',sub:['主图构图','副图信息层级','A+ 模块序列','视频有无与时长']},
+{l:2,t:'价格与历史曲线',g:'跨站先折汇再比价',sk:['keepa-price-intelligence','amazon-sellersprite-intelligence','amazon-junglescout-intelligence'],sv:['amazon-keepa-tracker','amazon-sellersprite-analyzer'],dl:'价格 / BSR 时间序列',ds:'Keepa + 卖家精灵优惠趋势',f:'预测值一律标代理口径',sub:['价格带定位','促销节奏','BSR 趋势','断货窗口']},
+{l:2,t:'主体与同团队溯源',g:'品牌同名 ≠ 同一卖家',sk:['amazon-seller-entity-tracing'],sv:[],dl:'竞品溯源卡 + 同团队指纹分',ds:'sellerId + Business Name + 注册地',f:'亚马逊不披露邮箱 → 写未覆盖',sub:['线索归一五类','英文主体名候选','五维一致性核验','十二项指纹打分']},
+{l:2,t:'词库反查与词根',g:'词库不跨站复用',sk:['amazon-keyword-master-system','xiyouzhaoci-keyword-intelligence','keyword-root-coverage-engine'],sv:['amazon-keyword-management-pipeline'],dl:'36 维打标词库 + 词根覆盖矩阵',ds:'ABA + 西柚反查',f:'空集 → 先换词根轴再补采',sub:['词库两步走','36 维六大模块','四梯队分层','最小词根集']},
+{l:2,t:'流量结构四源对账',g:'BA × SQP × 广告 × 业务报告',sk:['amazon-ops-agent','amazon-business-report-analyzer'],sv:['amazon-business-report-analyzer','amazon-aba-data-miner'],dl:'单一事实基线 + 漏斗份额',ds:'官方一手报表',f:'缺失 ≠ 零，排名 ≠ 搜索量',sub:['点击 TOP3 在/不在','集中度 × 满足度四象限','成交系数','场景路由']},
+
+/* ---------- L3 ---------- */
+{l:3,t:'F 闸 跨境友好度',g:'能不能跨境搬',sk:['amazon-selection-data-matrix'],sv:['amazon-selection-recipe-runner'],dl:'F 闸判定表',ds:'类目属性 + 合规红线',f:'不过即弃，不进入打分',sub:['电池/液体/食品红线','认证与标签要求','体积重量陷阱','侵权高发类目']},
+{l:3,t:'F2 流量可买性闸',g:'CPC 硬上限 × pCTR × 1000 < Top10 广告位 eCPM 下沿 ⇒ 买不进',sk:['amazon-selection-data-matrix','cps-to-bid-derivation'],sv:['amazon-serp-snapshot-analyzer'],dl:'可承受 cost eCPM vs 类目 eCPM',ds:'SERP 广告位 + CPC 基线',f:'成本式与排序式不可混用',sub:['CPC 硬上限','pCTR 基线','eCPM 下沿取值','判买不进 → 换词或换品']},
+{l:3,t:'四道硬闸 G1–G4',g:'任一不过即放弃',sk:['amazon-market-research-expert','selection-research-report-standard'],sv:['amazon-market-research-runner'],dl:'12 门前哨 + 门禁记录',ds:'调研证据包',f:'数据缺失 → 降级候选而非放行',sub:['G1 需求','G2 竞争','G3 利润','G4 合规']},
+{l:3,t:'BOSM 42 维评分',g:'五站点特化，双插件取数',sk:['amazon-blue-ocean-30dim-validator','amazon-evergreen-profit-analyzer','amazon-envelope-product-analyzer'],sv:['amazon-blue-ocean-bosm-scorer','amazon-au-lpi-product-miner'],dl:'BOSM 分 + 维度雷达',ds:'Sorftime 销量/BSR/评论 + 西柚词与 CPC',f:'单维缺失 → 归一化，不补零',sub:['六维权重','Core75 / Full95 双轨','LPI 十维长青判读','蓝海快钱 vs 长期稳赚']},
+{l:3,t:'SCORE Card 七维',g:'先过闸后打分，禁止先分后闸',sk:['selection-research-report-standard'],sv:['amazon-market-research-runner'],dl:'七维评分卡（≥85 / 75 / 65 / <65）',ds:'调研全案',f:'骨架可裁剪不可乱序',sub:['七维定义','归一化规则','分档与动作','缺口标注']},
+{l:3,t:'三情景财务与盈亏平衡',g:'四指标：销量 / ACoS / 回本 / 启动资金',sk:['amazon-fba-fee-calculator','cps-to-bid-derivation'],sv:['amazon-fba-cost-calculator','amazon-finance-health-pipeline'],dl:'T3 三情景财务表',ds:'五站费率库 + 采购/头程报价',f:'费率不写死，一律后台核验',sub:['保守 / 中性 / 乐观','保本 CPS 与保本 ACoS','回本周期','启动资金']},
+{l:3,t:'产品定义 24 维四层',g:'需求层先行，体验层由差评反推',sk:['amazon-market-research-expert','amazon-voc-product-design'],sv:['amazon-product-research-developer'],dl:'24 维四层新品方案',ds:'VOC + 竞品拆解',f:'方案无差异化 → 回落 VOC 重挖',sub:['需求层 6','产品层 9','体验层 6','商业层 3']},
+{l:3,t:'PR/FAQ 与成功概率',g:'先写新闻稿，再写产品',sk:['bezos-working-backwards-distillation','amazon-launch-success-predictor'],sv:['amazon-prfaq-validator','amazon-launch-success-predictor'],dl:'PR/FAQ + 12 维成功率',ds:'BOSM ≥75 的候选',f:'FAQ 写不出失败场景 → 不立项',sub:['客户视角新闻稿','失败场景 FAQ','12 维概率评分','Go / No-Go']},
+{l:3,t:'配方选择与立项分层',g:'R1–R8 选一个，不叠用',sk:['amazon-selection-data-matrix','amazon-selection-masters-distillation'],sv:['amazon-selection-recipe-runner','amazon-weekly-selection-pipeline'],dl:'立项包 P1 / P2 / P3',ds:'前序全部证据',f:'配方错配 → 回 L1 重选',sub:['R1 标准通用 / R3 跨站套利','R4 弱店猎杀 / R5 关键词蓝海','R7 趋势猎手 / R8 供需缺口','13 位大师思维交叉审视']},
+
+/* ---------- L4 ---------- */
+{l:4,t:'目标成本倒推',g:'先定价后找厂（Target Costing）',sk:['supplier-sourcing','amazon-supply-chain-expert'],sv:['supplier-sourcing-runner','amazon-fba-cost-calculator'],dl:'目标成本表 + 采购目标价',ds:'售价 × 费率 × 毛利要求',f:'目标价拿不到 → 回立项重算',sub:['售价倒推','14 项成本拆解','头程分摊','毛利安全垫']},
+{l:4,t:'供应商寻源 8 阶段',g:'贸易商两级排除，证据 A/B/C/D',sk:['supplier-sourcing','amazon-1688-sourcing-intelligence'],sv:['supplier-sourcing-runner','amazon-1688-sourcing-scanner'],dl:'寻源立项书 + 合格工厂名单',ds:'1688 以图搜图 + 工商核验',f:'资质无法核验 → 标未覆盖',sub:['发现与初筛','尽调验证','Should-Cost 拆解','双供 70/30 架构']},
+{l:4,t:'专利与合规三查',g:'一票否决，先查后开模',sk:['patent-risk-detection','amazon-cdqv3-listing-quality-system'],sv:['amazon-patent-risk-checker'],dl:'专利风险报告 + 规避建议',ds:'25+ 国家外观库 + TRO 记录',f:'相似度高风险 → 换款不赌',sub:['外观设计检索','实用新型 / TRO','类目认证（GPSR/EPR/PPWR）','商标核验']},
+{l:4,t:'打样与检测',g:'测试标准先于打样',sk:['supplier-sourcing'],sv:['supplier-sourcing-runner'],dl:'样品评分 + 检测报告',ds:'盲测 + 第三方检测',f:'标准后置 → 重排流程再来',sub:['规格冻结','盲测评分','AQL 大货验货','模具与 IP 归属条款']},
+{l:4,t:'头程与关税',g:'LTL 必预约，锂电 SOC ≤30%',sk:['amazon-supply-chain-expert','toyota-lean-production-distillation'],sv:['amazon-supply-chain-planner'],dl:'物流方案对比 + 到仓日推算',ds:'海运/空运/铁路/快递报价',f:'时效不确定 → 按最晚到仓排期',sub:['方案比价','MRN / EORI（EU）','关税与清关','到仓缓冲']},
+{l:4,t:'FBA 入仓七步',g:'LTL 必须预约；差异申诉要证据链',sk:['amazon-fba-inbound-outbound-ops','batch-shipment-sku-list-downloader'],sv:[],dl:'货件计划 + 箱唛/托盘规范',ds:'Send to Amazon 后台',f:'箱内信息不符 → 重贴重报',sub:['建计划 / 包装贴标','分仓决策（省配置费）','承运人选择与交接','跟踪签入与差异索赔']},
+{l:4,t:'库存与补货算式',g:'补货 T1+T2+15 / 红线 T1+T2',sk:['amazon-supply-chain-expert','toyota-lean-production-distillation','amazon-new-product-launch-sop'],sv:['amazon-supply-chain-planner'],dl:'补货计划 + 安全库存',ds:'销量预测 + 头程时效',f:'缺 T1/T2 → 先测时效再定量',sub:['首批 (T1+T2+15)+30 天安全库存','低库存费阈值 35 天','库龄 181 天起征','AWD 蓄水池']},
+{l:4,t:'出库四路',g:'移除不可逆，先算成本',sk:['amazon-fba-inbound-outbound-ops'],sv:[],dl:'出库决策单',ds:'移除/弃置/清算/MCF 报价',f:'未算回收价 → 不得下移除单',sub:['移除与弃置','清算回收','MCF 多渠道配送','退货处理']},
+{l:4,t:'现金周期',g:'采购 → 回款天数决定规模上限',sk:['amazon-business-operating-os','amazon-account-profit-guard'],sv:['amazon-finance-health-pipeline'],dl:'现金周转周期表',ds:'账期 + 回款节奏',f:'现金为负 → 缩单不扩品',sub:['备货占款','在途占款','回款节奏','周转加速手段']},
+
+/* ---------- L5 ---------- */
+{l:5,t:'词库四池分层',g:'意图八分类 + 保本 CPS 闸门',sk:['amazon-keyword-pool-triage','amazon-keyword-master-system'],sv:['amazon-keyword-management-pipeline'],dl:'四池词表（核心/长尾/否定/观察）',ds:'西柚反查 + ABA',f:'CVR 高 ≠ 该投；流量大 ≠ 能赚',sub:['意图八分类（含法语池）','保本 CPS 利润闸门','共现 + 前 8 位形态复核','四轴词根矩阵']},
+{l:5,t:'词根最小集覆盖',g:'精准词根覆盖全部目标流量',sk:['keyword-root-coverage-engine','amazon-keyword-master-system'],sv:['amazon-keyword-management-pipeline'],dl:'词根 → 组合 → 词 映射表',ds:'词库 + 覆盖矩阵',f:'覆盖不足 → 先换类目再换轴',sub:['S0–S9 十步算法','六道判定闸','宽泛 5–15 个 / 短语 ≤5','宽泛之间不互否']},
+{l:5,t:'前台相关性 KRS',g:'首页 ≥80% 同类同款（新品 ≥85%）',sk:['amazon-keyword-frontend-relevance-validator'],sv:['amazon-serp-snapshot-analyzer'],dl:'KRS-100 + 六选一动作',ds:'前台 SERP 实采',f:'图片指纹不能做主判据',sub:['图像形态判读','文本主体闸','五层决策链 R/C/M/N/动作','保本 CPC 计入广告单占比']},
+{l:5,t:'核心功能拆解 CFD',g:'属性 vs 功能，结果层 vs 机制',sk:['amazon-listing-copy-expert'],sv:['amazon-listing-copy-writer'],dl:'7 字段功能轴表 + 工作链',ds:'产品规格 + 竞品对标',f:'写不出工作链 → 回产品定义',sub:['功能轴 7 字段','闭环工作链建模','竞品逐轴对标','参数定位（参数王/均衡/低配）']},
+{l:5,t:'标题与商品亮点',g:'主标题 ≤75 + 亮点 ≤125',sk:['amazon-listing-copy-expert','amazon-cdqv3-listing-quality-system','amazon-a10-algorithm-mastery'],sv:['amazon-listing-copy-writer'],dl:'双段式标题 + 埋词高亮版',ds:'核心词 + 站点语言',f:'超限 → 砍修饰不砍词根',sub:['2026 双段式','词根前置','JP/DE 母语级（否则 BLOCKED）','AI 购物助手可读性']},
+{l:5,t:'五点与描述',g:'五点 ≤255 字符（3P）',sk:['amazon-listing-copy-expert','amazon-cdqv3-listing-quality-system'],sv:['amazon-listing-copy-writer'],dl:'五点 + A+ 文案（高亮版）',ds:'VOC 原话 + CFD',f:'一条卖点只主张一个乘数',sub:['痛点 → 卖点映射','场景化描述','合规禁用声明','高亮自检 5 项']},
+{l:5,t:'CDQv3 质量审计',g:'上架 ≥75 / 放量 ≥113（只有两级）',sk:['amazon-cdqv3-listing-quality-system'],sv:['amazon-cdqv3-listing-auditor','amazon-listing-optimization-pipeline'],dl:'150 分诊断 + P0/P1/P2 行动表',ds:'前后台 Listing 全字段',f:'<75 不上架；埋词率 <85% 不交付',sub:['前置三查','十大维度','全路径像素级诊断','退货信号']},
+{l:5,t:'主图与副图',g:'主图 = pCTR，副图 = pCVR',sk:['amazon-visual-design-system','amazon-image-prompt-library','amazon-ai-image-sop'],sv:['amazon-image-prompt-generator','amazon-visual-design-brief','amazon-image-analyzer'],dl:'7 主图 + 7 副图方案 + Prompt 清单',ds:'竞品图拆解 + VOC',f:'产品锁不符 → BLOCKED',sub:['BDL-8 买家八层承接','产品锁四维 + 逐格验收 L1–L12','尺寸规格总表 v2（2000/970/1464）','防关联六道硬门']},
+{l:5,t:'A+ 与品牌故事',g:'A+ 主攻 pCVR',sk:['amazon-brand-building-expert','sinek-golden-circle-brand-distillation','contagious-marketing-stepps'],sv:['amazon-brand-builder'],dl:'A+ 模块序列 + Brand Story',ds:'Why + VOC + 竞品 A+',f:'与主图重复表达 → 删除重排',sub:['Premium A+ PC 1464×600 / Mobile 600×450','模块承接买家追问','STEPPS 传播点','品牌旗舰店架构']},
+{l:5,t:'视频与问答',g:'视频补机制，Q&A 补疑虑',sk:['amazon-a10-algorithm-mastery','amazon-ai-search-visibility'],sv:['amazon-a10-ranking-optimizer'],dl:'视频脚本 + 15 条 Q&A 植入',ds:'VOC 高频疑虑 + Rufus 问句',f:'平台不支持视频生成 → 只给脚本',sub:['30 秒机制视频脚本','COSMO 15 关系映射','Alexa / Rufus 六问覆盖','QA 植入 SOP']},
+{l:5,t:'GEO 与 AI 可见性',g:'GR-100 = Base100 × 七系数',sk:['amazon-ai-search-visibility','amazon-a10-algorithm-mastery'],sv:[],dl:'GEO 证据包 + 20 问复测',ds:'Rufus / Alexa for Shopping 问答',f:'无法取证 → 标未覆盖不下结论',sub:['证据包四层','提示词广告五步闭环','站外 GEO 五动作','声音份额监测']},
+{l:5,t:'内容层防关联',g:'五道硬门 A1–A5 + dHash 判读',sk:['amazon-listing-copy-expert','amazon-ai-image-sop','amazon-account-isolation-ops'],sv:[],dl:'三账号差异化对照表',ds:'同款跨账号清单（板擦 35pcs）',f:'相似度过高 → 重写重拍',sub:['命名与句式差异化','图像 dHash 机器判读','文案结构差异','品牌 Why 分叉']},
+
+/* ---------- L6 ---------- */
+{l:6,t:'骨架与战术选择',g:'41 模板是模型库，不是上线清单',sk:['amazon-ads-system-core','amazon-ads-system'],sv:['amazon-ads-management-pipeline','amazon-listing-ads-pipeline'],dl:'本次建哪些活动（准入档）',ds:'新品 SOP + 目标',f:'无实测证据的位置溢价一律 0',sub:['7 战术 × 41 模板','21 场景白名单','准入档判定','与 Listing / ASIN 攻防联动']},
+{l:6,t:'命名 v16.5.1',g:'站点|品牌|产品|战术|渠道|投放 [|对象]',sk:['amazon-ads-system-core'],sv:['amazon-ads-management-pipeline','amazon-ads-optimizer'],dl:'活动名 + 组名 + Portfolio 名',ds:'8 品牌缩写表（SF / WFR / FL…）',f:'场景码只 5 个窗口场景才写',sub:['合法段数 6 / 7 / 7 / 8','场景码紧跟战术码','Portfolio = 站点|品牌|产品|保本ACoS','存量只改名不改 ID']},
+{l:6,t:'出价链 CPS→Bid',g:'上限 ≠ 目标，终值取更保守',sk:['cps-to-bid-derivation','convex-bidding-optimization','advertising-math-foundations'],sv:['amazon-fba-cost-calculator','amazon-ads-optimizer'],dl:'每词 Bid + 可复算表',ds:'售价/成本/CVR/自然单占比',f:'相关性只走 CVR 单通道',sub:['售价 − 成本 = CPS','÷(1 − 自然单占比)','× 生效 CVR = 最高 CPC','× 安全系数，与目标 CPC 取低者']},
+{l:6,t:'批量表生成',g:'缺数据写未覆盖，不估算',sk:['amazon-ads-bulksheet-template','amazon-ads-bulksheet-generator','amazon-bulksheet-highlight-system'],sv:['amazon-tagging-ads-sop-generator'],dl:'可上传 xlsx（8 实体 / 27 列）',ds:'后台导出件格式为唯一权威',f:'产品列必须写枚举值（商品推广）',sub:['新建 Campaign ID = Name','只对需要填的字段高亮','否定分活动级 / 组级','迭代期只交付一个上传件']},
+{l:6,t:'词池分诊与 SKAG',g:'共现 ≥6/8 才建 SKAG',sk:['amazon-keyword-pool-triage','amazon-keyword-frontend-relevance-validator'],sv:['amazon-keyword-management-pipeline'],dl:'SKAG 清单 + 分池建议',ds:'四池词表 + SERP 形态',f:'共现高 ≠ 形态匹配',sub:['核心词一活动一词','非核心 ≤5 词一组','组内 ≤5 投放','削词与迁移路径']},
+{l:6,t:'匹配方式与宽泛覆盖',g:'宽泛 5–15 个，精准词根全覆盖',sk:['keyword-root-coverage-engine','amazon-keyword-master-system'],sv:['amazon-ads-management-pipeline'],dl:'匹配矩阵 + 否定表',ds:'词根覆盖矩阵',f:'宽泛互否会自断流量',sub:['Exact ⊆ Phrase ⊆ Broad','宽泛最小集','否定层设计','词根数量不设限']},
+{l:6,t:'商品定向与竞品池',g:'ASIN 相似度 ≥80%',sk:['amazon-serp-competition-analyzer','amazon-ads-system-core'],sv:['amazon-serp-snapshot-analyzer'],dl:'竞品池 + 类目定向清单',ds:'SERP 坑位 + eCPM 拟合',f:'打得过的竞品直接开投',sub:['品牌池命名 代码|ASIN|品牌','类目定向','防御型自投','否定商品定向']},
+{l:6,t:'预算与位置溢价',g:'无实测证据溢价一律 0',sk:['amazon-ads-system-core','computational-advertising-distillation'],sv:['amazon-ads-optimizer'],dl:'预算分配 + 位置溢价表',ds:'搜索词 / 版位报告',f:'四步推导：允许CPC→基线→上限→三闸',sub:['预算守恒（差额 = 0）','ToS / PP / ROS','竞价策略（固定/动态）','分时与季节调整']},
+{l:6,t:'SB / SD / Display',g:'先出框架，首发默认暂停',sk:['amazon-ads-system-core','amazon-brand-building-expert'],sv:['amazon-brand-builder'],dl:'SB/SD 框架 + 素材需求',ds:'品牌旗舰店 + 视频素材',f:'无素材 → 只交框架不投放',sub:['SB 品牌词防守','SD 商品再营销','Display / Performance+','归因窗口注意']},
+{l:6,t:'新品 45 天六活动',g:'Day15 判断 ORGANIC / TOTAL',sk:['amazon-new-product-launch-sop','amazon-launch-success-predictor','jeff-walker-product-launch-formula','lean-startup-mvp-distillation'],sv:['amazon-launch-planner','amazon-launch-pipeline'],dl:'90 天作战手册 + 六活动排布',ds:'G0–G9 上线硬门',f:'Day15 不达标 → 按预案收敛',sub:['A / B / C1 / C2 / D1 / D2','Day1–14 排布','新品期出价基准','死水老品复活 SOP']},
+{l:6,t:'广告诊断与优化',g:'625 矩阵达标 + R0–R6 / I1–I12',sk:['amazon-ads-system-core','amazon-ops-agent','advertising-thinking-pipeline'],sv:['amazon-ads-optimizer','amazon-ads-management-pipeline'],dl:'诊断报告 + 每周动作队列',ds:'广告统一报告 + 已上传批量件',f:'默认只出建议，写操作过六要件',sub:['E×T×V×A 四维','零单概率表（10/20/30 点击）','搜索词割草','命名与结构体检']},
+{l:6,t:'调度与上传验证',g:'默认全部暂停，由人开启',sk:['amazon-ads-bulksheet-generator','amazon-selection-cadence-scheduler'],sv:['amazon-ads-management-pipeline'],dl:'上传件 + 回执核对表',ds:'后台 report(n).xlsx',f:'被拒 → 解析 report 出修复件',sub:['活动一次建好但暂停','回执零错误才算交付','ID 与 Name 一致','变更记忆 append-first']},
+
+/* ---------- L7 ---------- */
+{l:7,t:'SERP 坑位与出单概率',g:'26 维评分 → 竞争力份额',sk:['amazon-serp-competition-analyzer'],sv:['amazon-serp-snapshot-analyzer'],dl:'出单概率 + 千次曝光预估',ds:'坑位快照 + 小时衰减',f:'单点快照 → 须多时段复核',sub:['营销力 M13 / 信任力 T8 / 产品力 P5','坑位距离衰减','小时权重衰减','动态修正']},
+{l:7,t:'eCPM 六问',g:'动的是 Bid、pCTR 还是 pCVR',sk:['amazon-ads-system-core','ally-operating-charter'],sv:['amazon-ads-optimizer'],dl:'动作卡（一个动作一个乘数）',ds:'四类报表',f:'说不出乘数 → 不得出件',sub:['谁在看（曝光）','会不会点（pCTR）','点了买不买（pCVR）','单件经济是否为正']},
+{l:7,t:'CVR 归因与门槛',g:'CVR 下限 5%（<3% 为严重线）',sk:['amazon-new-product-launch-sop','amazon-listing-copy-expert'],sv:['amazon-ads-optimizer','amazon-business-report-analyzer'],dl:'CVR 归因表（图/文/价/评）',ds:'业务报告 + 广告报告',f:'流量问题不许用文案掩盖（C26/C32）',sub:['会话 vs 订单转化率','变体分流影响','价格弹性','评论星级与数量门槛']},
+{l:7,t:'评论与星级站点换算',g:'R-index US1 / CA2 / AU2 / DE3.5 / JP4.5',sk:['amazon-five-market-consumer-profile','amazon-review-analysis'],sv:['amazon-review-voc-analyzer'],dl:'站点等效星级 + 贝叶斯收缩',ds:'星级分布四型',f:'n<30 → 只做定性不下结论',sub:['J / 双峰 / 平顶 / 断崖','C=25 收缩','差评可修复性 L1–L3','留评门槛 $50/12 月']},
+{l:7,t:'定价与促销',g:'定价权 = 能否不降价拿单',sk:['buffett-moat-investing-distillation','amazon-fba-fee-calculator'],sv:['amazon-fba-cost-calculator','amazon-sellersprite-analyzer'],dl:'价格阶梯 + 促销日历',ds:'优惠券 / Deal 历史 + 价格弹性',f:'降价前先算保本 CPS',sub:['价格带定位','Coupon vs Deal','组合装提客单','跨站价格一致性']},
+
+/* ---------- L8 ---------- */
+{l:8,t:'单件经济与保本 ACoS',g:'售价 − 全部成本 = CPS',sk:['cps-to-bid-derivation','amazon-fba-fee-calculator'],sv:['amazon-fba-cost-calculator'],dl:'单件经济卡（每 SKU 一张）',ds:'费率库 + 采购/头程/广告',f:'FBA 不估算，按后台费率',sub:['14 项成本','动态 ACoS（含自然单）','盈亏平衡四指标','汇率与站点币种']},
+{l:8,t:'广告浪费美元化',g:'浪费必须折成金额并排序',sk:['amazon-account-profit-guard','amazon-ops-agent'],sv:['amazon-ads-optimizer'],dl:'浪费台账（搜索词/版位/活动）',ds:'广告统一报告 + 搜索词报告',f:'无证据金额 → 标估算口径',sub:['无效搜索词','版位错配','预算被低效活动吃掉','修复动作优先级']},
+{l:8,t:'利润泄漏台账',g:'费用多收 / 未赔付 / 未退回',sk:['amazon-account-profit-guard'],sv:['amazon-finance-health-pipeline','amazon-monthly-finance-analyzer'],dl:'泄漏台账 + L0–L3 授权门',ds:'交易报告 + 赔付记录 + 退货',f:'写操作需人工审批 + 回读',sub:['入库配置费与低库存费','FBA 赔付与差异','退货未退回','库龄与移除费']},
+{l:8,t:'账号健康与申诉',g:'合规是约束，不是变量',sk:['amazon-account-profit-guard','amazon-account-isolation-ops'],sv:[],dl:'风险清单 + POA 骨架',ds:'绩效通知 + 政策条款',f:'证据不足 → 先设计取证动作',sub:['账户健康指标','类目解限材料','POA 三段式','关联风险排查']},
+{l:8,t:'现金流与周转',g:'现金为负不许扩品',sk:['amazon-business-operating-os','toyota-lean-production-distillation'],sv:['amazon-finance-health-pipeline'],dl:'现金流表 + 周转加速方案',ds:'月度损益 + 库存与在途',f:'缺口先缩单',sub:['现金转换周期','库存占款','备货节奏','支付与账期']},
+
+/* ---------- L9 ---------- */
+{l:9,t:'三层监控与告警',g:'A 自有 6 / B 竞品 10 / C 资产 14（≤30 次/周）',sk:['competitor-watch-monitor','competitor-watch','amazon-ca-competitor-ranking-tracker'],sv:['amazon-competitor-watch','amazon-lunchbag-ca-monitor','amazon-eu90-newproduct-tracker'],dl:'周度快照 + 三级告警',ds:'前台 / 徽章 / BSR / 评论',f:'未返回 / 未核验 / 无标识三态严格区分',sub:['间隔天数折算 diff','维度权重与阈值','断货前兆与加投信号','时间序列落库']},
+{l:9,t:'月度与季度复盘',g:'四段式：差异→问题→措施→总结',sk:['amazon-business-operating-os','amazon-ops-agent'],sv:['amazon-monthly-finance-analyzer','amazon-finance-health-pipeline','amazon-business-report-analyzer'],dl:'月度复盘 + 季度审计',ds:'交易 / 业务 / 广告三表',f:'数字自相矛盾 → 重做',sub:['损益与 SKU 排行','四象限诊断','政策季度融入','体系八检']},
+{l:9,t:'跨站复制与扩张',g:'美国打法不能直接复制到 CA / DE',sk:['amazon-cross-marketplace-asin-mapping','amazon-five-market-consumer-profile','amazon-five-market-seasonality-radar'],sv:['amazon-market-research-runner'],dl:'跨站复制可行性表',ds:'五站费率 / 画像 / 季节差异',f:'缺该站证据 → 降级不做',sub:['费率差异','语言本地化 L1–L5','季节时钟','合规差异']},
+{l:9,t:'多账号与防关联',g:'一法人 = 一品牌，五面隔离',sk:['amazon-account-isolation-ops','amazon-listing-copy-expert','amazon-ai-image-sop'],sv:[],dl:'月度 8 项巡检 + 12 项上架检查',ds:'8 品牌 × 2 账号台账',f:'同款跨账号必须差异化，不能只换品牌名',sub:['主体与资质','登录环境与网络','资金与收款','内容与命名差异化']},
+{l:9,t:'资产沉淀与节拍',g:'每次交付都要留下复利资产',sk:['ally-auto-evolution-system','ally-memory-system','vnext-upgrade-protocol','cso-learning-strategy-os'],sv:['amazon-selection-cadence-scheduler','skill-auditor'],dl:'Skill / Service / 节拍三件套',ds:'任务复盘 + 错误日志',f:'重复三次的动作 → 固化为 Service',sub:['情节 / 语义 / 程序三层记忆','日 / 周 / 月 / 季节拍','VNext 升级','缺陷与纠错台账']}
+];
+
+/* 自动编号 */
+let seq={};
+N.forEach((n,i)=>{ n.i=i; seq[n.l]=(seq[n.l]||0)+1; n.code='L'+n.l+'-'+seq[n.l]; });
+
+const CROSS=[
+ ['L1-1','L2-2'],['L1-6','L2-1'],['L1-2','L3-4'],['L1-7','L3-2'],
+ ['L2-3','L3-7'],['L2-3','L5-4'],['L2-7','L5-1'],['L2-7','L5-2'],
+ ['L2-8','L7-3'],['L3-2','L6-3'],['L3-6','L8-1'],['L3-8','L5-5'],
+ ['L4-7','L8-5'],['L5-3','L6-5'],['L5-7','L6-1'],['L5-8','L7-1'],
+ ['L5-11','L7-2'],['L6-11','L8-2'],['L8-2','L6-8'],['L7-2','L9-2'],
+ ['L9-1','L9-5'],['L4-2','L4-3']
+];
+const byCode={}; N.forEach(n=>byCode[n.code]=n);
+const COLW=306,NW=278,NH=34,GAP=9,TOPY=62,LEFT=18,pos={};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function cut(s,n){return s.length>n?s.slice(0,n)+'…':s;}
+function layout(){
+ let idx={};N.forEach(n=>{let i=idx[n.l]||0;idx[n.l]=i+1;pos[n.code]={x:LEFT+n.l*COLW+18,y:TOPY+i*(NH+GAP),cx:LEFT+n.l*COLW+18,cy:TOPY+i*(NH+GAP)+NH/2};});
+ const maxN=Math.max(...Object.values(idx));return {w:LEFT+LAYERS.length*COLW+26,h:TOPY+maxN*(NH+GAP)+28};
+}
+function buildGraph(){
+ const {w,h}=layout();let g='';
+ LAYERS.forEach((L,i)=>{let x=LEFT+i*COLW;g+=`<rect x="${x}" y="0" width="${COLW-10}" height="${h}" fill="${i%2?'#0e1929':'#101c2d'}"/>`;g+=`<text class="layer-head" x="${x+16}" y="25">${L.id} · ${esc(L.n)}</text><text class="layer-sub" x="${x+16}" y="43">${esc(L.d.slice(0,25))}</text>`;});
+ const byLayer={};N.forEach(n=>(byLayer[n.l]??=[]).push(n));
+ Object.keys(byLayer).forEach(k=>{let a=byLayer[k];if(a.length<2)return;let x=LEFT+(+k)*COLW+8,y1=pos[a[0].code].cy,y2=pos[a.at(-1).code].cy;g+=`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#34445a" stroke-width="1.5"/>`;a.forEach(n=>g+=`<line x1="${x}" y1="${pos[n.code].cy}" x2="${x+10}" y2="${pos[n.code].cy}" stroke="#34445a"/>`);});
+ for(let i=0;i<LAYERS.length-1;i++){let a=byLayer[i],b=byLayer[i+1];if(!a||!b)continue;let p=pos[a.at(-1).code],q=pos[b[0].code],x1=p.x+NW,y1=p.cy,x2=q.x-8,y2=q.cy,dx=(x2-x1)/2;g+=`<path d="M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}" fill="none" stroke="#4db6d6" stroke-width="1.7" opacity=".5"/>`;}
+ CROSS.forEach(([a,b])=>{let p=pos[a],q=pos[b];if(!p||!q)return;let x1=p.x+NW,y1=p.cy,x2=q.x,y2=q.cy,dx=Math.max(45,Math.abs(x2-x1)/2.2);g+=`<path d="M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}" fill="none" stroke="#b48bea" stroke-width="1.1" stroke-dasharray="5 4" opacity=".48"/>`; });
+ N.forEach(n=>{let p=pos[n.code],c=LAYERS[n.l].c;g+=`<g class="gnode" id="g-${n.code}" data-code="${n.code}" onclick="pick('${n.code}')"><rect class="box" x="${p.x}" y="${p.y}" width="${NW}" height="${NH}"/><rect x="${p.x}" y="${p.y}" width="4" height="${NH}" fill="${c}"/><text class="code" x="${p.x+10}" y="${p.y+21}">${n.code}</text><text x="${p.x+62}" y="${p.y+21}">${esc(cut(n.t,18))}</text>${n.sv.length?'':`<circle cx="${p.x+NW-10}" cy="${p.y+17}" r="4" fill="#ef647d"><title>无 Service 承接</title></circle>`}</g>`;});
+ document.getElementById('graph-stage').innerHTML=`<svg id="graph-svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${g}</svg>`;window.__GW=w;
+}
+let zoom=1;
+function zoomGraph(f){let svg=document.getElementById('graph-svg');if(!svg)return;if(f===0)zoom=Math.min(1,(document.getElementById('graph-scroll').clientWidth-12)/window.__GW);else if(f===1)zoom=1;else zoom=Math.max(.3,Math.min(1.7,zoom*f));svg.style.width=(window.__GW*zoom)+'px';svg.style.height='auto';}
+function pick(code,scroll=true){
+ document.querySelectorAll('.gnode').forEach(e=>e.classList.remove('sel'));let el=document.getElementById('g-'+code);if(el)el.classList.add('sel');
+ const n=byCode[code];if(!n)return;document.getElementById('detail-code').textContent=code;
+ const tags=(a,cls)=>a.length?a.map(x=>`<span class="pill ${cls||''}">${esc(x)}</span>`).join(''):'<span class="empty">无</span>';
+ const sv=n.sv.length?tags(n.sv,'sv'):'<span class="pill warn">断点：无 Service 承接</span>';
+ document.getElementById('detail-body').innerHTML=`<div class="detail-title">${esc(n.t)}<span class="layer-tag">${LAYERS[n.l].id} · ${esc(LAYERS[n.l].n)}</span></div><div class="detail-grid">
+ <div class="cell"><div class="k">判据 / 闸门</div><div class="v">${esc(n.g)}</div></div>
+ <div class="cell"><div class="k">主 Skill</div><div class="v">${tags(n.sk)}</div></div>
+ <div class="cell"><div class="k">承接 Service</div><div class="v">${sv}</div></div>
+ <div class="cell"><div class="k">交付物</div><div class="v">${esc(n.dl)}</div></div>
+ <div class="cell"><div class="k">数据源</div><div class="v">${esc(n.ds)}</div></div>
+ <div class="cell"><div class="k">失败处置</div><div class="v">${esc(n.f)}</div></div>
+ </div><div class="cell" style="margin-top:10px"><div class="k">子节点 / 执行动作（${n.sub.length}）</div><ol class="sublist">${n.sub.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`;
+ if(scroll&&window.innerWidth<700)document.getElementById('detail').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function filterGraph(){
+ const q=document.getElementById('search').value.trim().toLowerCase(),layer=document.getElementById('layer-filter').value;let hit=0;
+ N.forEach(n=>{let hay=[n.code,n.t,n.g,n.dl,n.ds,n.f,...n.sk,...n.sv,...n.sub].join(' ').toLowerCase();let ok=(!q||hay.includes(q))&&(layer==='all'||String(n.l)===layer);let el=document.getElementById('g-'+n.code);el.classList.toggle('dim',!ok);el.classList.toggle('match',!!q&&ok);if(ok)hit++;});
+ document.querySelector('.hint').textContent=q||layer!=='all'?`匹配 ${hit} / ${N.length} 个主节点`:'滚动查看 10 层全景 · 点击节点查看详情 · 可搜索定位';
+}
+function clearFilter(){document.getElementById('search').value='';document.getElementById('layer-filter').value='all';filterGraph();}
+function init(){
+ document.getElementById('main-count').textContent=N.length;document.getElementById('all-count').textContent=N.reduce((a,n)=>a+n.sub.length+1,0);document.getElementById('gap-count').textContent=N.filter(n=>n.l>0&&!n.sv.length).length;
+ LAYERS.forEach((L,i)=>{document.getElementById('layer-filter').insertAdjacentHTML('beforeend',`<option value="${i}">${L.id} · ${esc(L.n)}</option>`);document.getElementById('legend').insertAdjacentHTML('beforeend',`<span><i class="dot" style="background:${L.c}"></i>${L.id} ${esc(L.n)}</span>`);});
+ buildGraph();zoomGraph(0);
+}
+init();window.addEventListener('resize',()=>{if(zoom<1)zoomGraph(0);});
+</script></body></html>
